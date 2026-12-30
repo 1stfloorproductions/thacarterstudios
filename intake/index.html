@@ -103,6 +103,14 @@ input:invalid,select:invalid{box-shadow:none}
 .idbox .lbl{color:var(--brass);margin-bottom:8px}
 .idbox p{margin:0;font-size:14.5px;color:#d8d2c4}
 
+.idbox input[type=file]{width:100%;margin-top:14px;color:var(--mute);font:inherit;font-size:14.5px}
+.idbox input[type=file]::file-selector-button{font:inherit;font-weight:700;margin-right:12px;padding:10px 16px;
+  border-radius:999px;border:1px solid var(--brass);background:none;color:var(--brass);cursor:pointer}
+.idbox img{display:block;max-width:100%;max-height:220px;border-radius:8px;margin-top:14px}
+.idbox img[hidden],.btn[hidden]{display:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
 .err{color:var(--ember);font-size:14px;margin:14px 0 0;display:none}
 .err.on{display:block}
 
@@ -158,8 +166,8 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
     <h2>How it works</h2>
     <div class="card">
       <ol class="steps">
-        <li><b>You fill this in.</b> It opens an email to the studio with all your answers already written out.</li>
-        <li><b>You attach a photo of your ID</b> to that email, then send it. The studio cannot confirm a session without it.</li>
+        <li><b>You fill this in</b> and tell the studio who is coming.</li>
+        <li><b>You add a photo of your ID</b> right here on the form, then send it. The studio cannot confirm a session without it.</li>
         <li><b>The studio replies</b> with the address, the door code and the total for your hours at 45 dollars an hour.</li>
         <li><b>You show the same ID at the door.</b> The name has to match. Everyone you bring does the same.</li>
       </ol>
@@ -170,7 +178,7 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
     <h2>Have these ready</h2>
     <div class="card">
       <ul class="bring">
-        <li><b>A photo of your ID</b> already on your phone. Front of your driver license or state ID. The name has to match the name you put below.</li>
+        <li><b>A photo of your ID</b> or the ID itself, so you can take one. Front of your driver license or state ID. The name has to match the name you put below.</li>
         <li><b>First and last name of everyone you are bringing.</b> Artists, engineers, friends, anyone walking in. Each adult brings their own ID.</li>
         <li><b>Your date and start time,</b> and roughly how many hours you want.</li>
         <li><b>What you are booking for.</b> Recording, podcast, video, mixing, mastering, photos, or a mix of them.</li>
@@ -278,7 +286,7 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
         <span class="lbl">Before you send</span>
         <div class="checks">
           <label class="check"><input type="checkbox" id="a1" required>
-            <span>The name above matches the ID I am attaching, and I will show that ID at the door.</span></label>
+            <span>The name above matches the ID I am uploading, and I will show that ID at the door.</span></label>
           <label class="check"><input type="checkbox" id="a2" required>
             <span>Everyone I bring is named on this form, and each adult will show their own ID.</span></label>
           <label class="check"><input type="checkbox" id="a3" required>
@@ -290,25 +298,29 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
       </div>
 
       <div class="idbox">
-        <span class="lbl">One thing this form cannot do</span>
-        <p>It cannot attach your ID photo for you. When your email opens, <b>add a photo of
-          the front of your ID before you hit send.</b> Without it the studio cannot confirm
-          your session.</p>
+        <label for="idphoto">Photo of your ID</label>
+        <p id="idhelp">Front of your driver license or state ID, with the name easy to read.</p>
+        <input type="file" id="idphoto" accept="image/*" aria-describedby="idhelp" required>
+        <img id="idpreview" alt="Preview of your ID photo" hidden>
       </div>
 
-      <p class="err" id="err"></p>
+      <div class="hp" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input type="text" id="website" tabindex="-1" autocomplete="off">
+      </div>
 
-      <button class="btn" type="submit">Open my email and finish</button>
+      <p class="err" id="err" role="alert"></p>
+      <a class="btn ghost" id="byEmail" href="#" hidden>Send it by email instead</a>
+
+      <button class="btn" type="submit" id="send">Send to the studio</button>
     </form>
 
     <div class="sent" id="sent">
       <div class="tick">&check;</div>
-      <h3>Your email is open.</h3>
-      <p>Everything you typed is already in it.</p>
-      <p class="big">Attach a photo of the front of your ID, then hit send.</p>
-      <p>If no email opened, send the same details to the studio yourself and attach your ID.</p>
+      <h3 id="sentHead">Got it, thank you.</h3>
+      <p id="sentText">The studio has your details and your ID photo. They will reply with
+        the address and what happens next.</p>
       <div class="acts">
-        <a class="btn ghost" href="mailto:thacarterstudios@gmail.com?subject=Session%20details">Open email again</a>
         <a class="btn ghost" href="tel:+18004490306">Call 1 800 449 0306</a>
       </div>
     </div>
@@ -344,32 +356,67 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
     <li><span>Hours</span>Around the clock, by appointment.</li>
   </ul>
   <p class="fine">
-    Your ID photo and guest list are used to confirm your session and are not shared
-    with anyone outside the studio.
+    Your ID photo and guest list are only used to confirm your session.
   </p>
 </footer>
 
 <script>
 /* ------------------------------------------------------------------
-   This form has no back end, because GitHub Pages does not have one.
-   It writes every answer into an email and hands that to the visitor's
-   own mail app, the same way the booking form on the home page does.
-
-   The one thing it cannot do is attach the ID photo, so the page says
-   so twice: once above the button and once on the confirmation.
-
-   When the studio is ready to take uploads properly, replace this
-   whole section with a Tally embed. The field list is already written
-   up in TALLY-FORM-BUILD-SHEET.md.
+   Sends the answers and the ID photo to a small Google script, which
+   emails them to the studio. Its code is in apps-script/Code.gs.
+   ENDPOINT is that script's web app address, ending in /exec.
+   If sending fails, the guest is offered the plain email route instead.
    ------------------------------------------------------------------ */
 (function(){
   "use strict";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzRKpbSX2YZTIjLyAtYwJxbB2znfL9U3y0P7ZUz2hdzCQp5WqBK58sLkWvpk_j0-CflMg/exec";
   var form   = document.getElementById("intakeForm"),
       sent   = document.getElementById("sent"),
       err    = document.getElementById("err"),
       segBox = document.getElementById("services"),
       bring  = document.getElementById("bringing"),
-      gField = document.getElementById("guestField");
+      gField = document.getElementById("guestField"),
+      idIn   = document.getElementById("idphoto"),
+      idPrev = document.getElementById("idpreview"),
+      send   = document.getElementById("send"),
+      byEmail = document.getElementById("byEmail"),
+      photo  = "", picking = 0;
+
+  function showErr(msg, el){
+    err.textContent = msg;
+    err.classList.add("on");
+    if(el) el.scrollIntoView({ block:"center", behavior:"smooth" });
+  }
+
+  /* Shrinks the photo to a sensible JPEG. Redrawing it also drops hidden
+     data a phone stores in the file, such as where it was taken. */
+  idIn.addEventListener("change", function(){
+    var f = idIn.files[0], mine = ++picking;
+    photo = ""; idPrev.hidden = true; err.classList.remove("on");
+    if(!f) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      if(mine !== picking) return;
+      var k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)),
+          c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      var g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL("image/jpeg", 0.85);
+      photo = data.split(",")[1];
+      idPrev.src = data; idPrev.hidden = false;
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      if(mine !== picking) return;
+      idIn.value = "";
+      showErr("That photo would not open. Take a new one, or use a JPG or a screenshot of it.", idIn);
+    };
+    img.src = url;
+  });
 
   /* multi select chips */
   var segs = Array.prototype.slice.call(segBox.querySelectorAll("button"));
@@ -413,9 +460,15 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
 
     var picked = chosen();
     if(!picked.length){
-      err.textContent = "Pick at least one thing you are booking for.";
-      err.classList.add("on");
-      segBox.scrollIntoView({ block:"center", behavior:"smooth" });
+      showErr("Pick at least one thing you are booking for.", segBox);
+      return;
+    }
+    if(!photo){
+      showErr("Your ID photo is not ready yet. Give it a second, or pick it again.", idIn);
+      return;
+    }
+    if(bring.value === "Bringing people" && !val("guests")){
+      showErr("Add the names of the people you are bringing.", gField);
       return;
     }
     err.classList.remove("on");
@@ -424,8 +477,6 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
     var guests = val("guests");
 
     var body = [
-      "*** ATTACH A PHOTO OF THE FRONT OF YOUR ID TO THIS EMAIL BEFORE SENDING ***",
-      "",
       "GUEST CHECK IN",
       "",
       "Name on ID:     " + val("name"),
@@ -447,7 +498,7 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
       val("notes") || "(none)",
       "",
       "Agreed to:",
-      "  - The name above matches the ID attached, and will be shown at the door.",
+      "  - The name above matches the ID photo, and will be shown at the door.",
       "  - Everyone brought is named above, and each adult will show their own ID.",
       "  - A card will go on file. Nothing held or frozen. Charged only for damage,",
       "    missing equipment, or time past the hours booked.",
@@ -457,14 +508,43 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
       "https://1stfloorproductions.github.io/thacarterstudios/intake/"
     ].join("\n");
 
-    var href = "mailto:thacarterstudios@gmail.com" +
-               "?subject=" + encodeURIComponent("Check in - " + val("name") + " - " + prettyDate(val("date"))) +
-               "&body=" + encodeURIComponent(body);
+    byEmail.href = "mailto:thacarterstudios@gmail.com" +
+      "?subject=" + encodeURIComponent("Check in - " + val("name") + " - " + prettyDate(val("date"))) +
+      "&body=" + encodeURIComponent("*** ATTACH A PHOTO OF THE FRONT OF YOUR ID BEFORE SENDING ***\n\n" + body);
+    byEmail.hidden = true;
+    send.disabled = true;
+    send.textContent = "Sending...";
 
-    form.classList.add("hide");
-    sent.classList.add("on");
-    sent.scrollIntoView({ block:"center", behavior:"smooth" });
-    window.location.href = href;
+    var stop = new AbortController(),
+        timer = setTimeout(function(){ stop.abort(); }, 60000);
+
+    /* Sent as plain text on purpose: Google scripts reject a JSON content type
+       coming from another website. */
+    (ENDPOINT ? fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      signal: stop.signal,
+      body: JSON.stringify({
+        name: val("name"), email: val("email"), date: prettyDate(val("date")),
+        body: body, photo: photo, website: val("website")
+      })
+    }).then(function(r){ return r.json(); }) : Promise.reject(new Error("no endpoint")))
+    .then(function(r){
+      if(!r.ok) throw new Error(r.error);
+      form.reset(); photo = ""; idPrev.removeAttribute("src");
+      form.classList.add("hide");
+      sent.classList.add("on");
+      sent.scrollIntoView({ block:"center", behavior:"smooth" });
+    })
+    .catch(function(){
+      showErr("We could not confirm that went through. Try again, or send it by email and attach your ID photo yourself.", err);
+      byEmail.hidden = false;
+    })
+    .then(function(){
+      clearTimeout(timer);
+      send.disabled = false;
+      send.textContent = "Send to the studio";
+    });
   });
 })();
 </script>

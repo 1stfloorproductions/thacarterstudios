@@ -60,11 +60,11 @@ request can never silently vanish into a server that was never listening.
 To take submissions directly instead, point the form at Formspree or Netlify Forms and
 delete the mailto block in the submit handler.
 
-The full guest check in form lives at `intake/`. It collects legal name, guest list, hours,
-services and an ID photo, and is backed by a Tally form. Paste the Tally form ID into the
-`TALLY_FORM_ID` line near the bottom of `intake/index.html`. Until that is set the page
-shows a "not connected yet" notice with call and email buttons, by design. No card details
-ever go through that form.
+The full guest check in form lives at `intake/`. It sends the answers and the ID photo to a small
+Google Apps Script (`apps-script/Code.gs`), which emails them to the studio and keeps a private
+Drive copy for 30 days. The script's web app address goes in `ENDPOINT` in `intake/index.html`.
+Setup steps are at the top of `Code.gs`. If sending fails, the guest is offered a `mailto:`
+instead. No card details ever go through that form.
 
 ## The QR share card
 
