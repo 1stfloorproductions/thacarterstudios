@@ -66,6 +66,12 @@ Drive copy for 30 days. The script's web app address goes in `ENDPOINT` in `inta
 Setup steps are at the top of `Code.gs`. If sending fails, the guest is offered a `mailto:`
 instead. No card details ever go through that form.
 
+**Card on file** is built but off until `STRIPE_KEY` is added to the script's Script Properties (never
+to this repo). After the form is sent, the guest saves a card on Stripe's own page, nothing is
+charged, and the studio gets a "Card saved" email with the last four digits. The key must come from
+the studio's own Stripe account. With a practice key, only a guest named TEST sees the card step.
+When it goes live, update "The card on file" wording in `intake/index.html`.
+
 ## The QR share card
 
 `qr/` is a small installable app. Open it on a phone, Add to Home Screen, and it behaves

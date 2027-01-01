@@ -321,6 +321,7 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
       <p id="sentText">The studio has your details and your ID photo. They will reply with
         the address and what happens next.</p>
       <div class="acts">
+        <a class="btn" id="cardBtn" href="#" hidden>Save my card</a>
         <a class="btn ghost" href="tel:+18004490306">Call 1 800 449 0306</a>
       </div>
     </div>
@@ -381,6 +382,52 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
       send   = document.getElementById("send"),
       byEmail = document.getElementById("byEmail"),
       photo  = "", picking = 0;
+
+  /* ---- card on file: the last step, on Stripe's own page. Only happens when
+     the script sends back a card page address, so it is off until then. ---- */
+  var head = document.getElementById("sentHead"), text = document.getElementById("sentText"),
+      cardBtn = document.getElementById("cardBtn");
+
+  function panel(h, t, url){
+    head.textContent = h; text.textContent = t;
+    cardBtn.hidden = !url;
+    if(url) cardBtn.href = url;
+    form.classList.add("hide");
+    sent.classList.add("on");
+    sent.scrollIntoView({ block:"center", behavior:"smooth" });
+  }
+  function realCardPage(u){ return /^https:\/\/checkout\.stripe\.com\//.test(u || "") ? u : ""; }
+  function keep(u){ try{ u ? sessionStorage.setItem("cardUrl", u) : sessionStorage.removeItem("cardUrl"); }catch(e){} }
+  function kept(){ try{ return realCardPage(sessionStorage.getItem("cardUrl")); }catch(e){ return ""; } }
+
+  function confirmCard(id, tries){
+    fetch(ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"card", session:id }) })
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      if(!r.ok) throw new Error(r.error);
+      keep("");
+      panel("You are all set.", "Your card is saved (" + r.card + ") and nothing was charged. " +
+        "The studio will reply with the address and what happens next.");
+    })
+    .catch(function(){
+      if(tries > 1) return setTimeout(function(){ confirmCard(id, tries - 1); }, 2000);
+      panel("Please call the studio.", "We could not confirm that your card was saved. " +
+        "Your details and ID photo did go through.");
+    });
+  }
+
+  var back = new URLSearchParams(location.search).get("card");
+  if(back){
+    history.replaceState(null, "", location.pathname);
+    if(back !== "back"){
+      panel("One moment.", "Checking that your card was saved.");
+      confirmCard(back, 3);
+    } else if(kept()){
+      panel("Your card is not saved yet.", "The studio has your details and your ID photo. " +
+        "Saving a card is the last step. Nothing is charged today.", kept());
+    }
+  }
 
   function showErr(msg, el){
     err.textContent = msg;
@@ -532,9 +579,12 @@ footer .rows span{display:inline-block;min-width:74px;color:var(--brass-dk);font
     .then(function(r){
       if(!r.ok) throw new Error(r.error);
       form.reset(); photo = ""; idPrev.removeAttribute("src");
-      form.classList.add("hide");
-      sent.classList.add("on");
-      sent.scrollIntoView({ block:"center", behavior:"smooth" });
+      var url = realCardPage(r.cardUrl);
+      keep(url);
+      if(url) panel("One last step.", "The studio has your details and your ID photo. Now save a card " +
+        "on the secure page. Nothing is charged today.", url);
+      else panel("Got it, thank you.", "The studio has your details and your ID photo. They will reply " +
+        "with the address and what happens next.");
     })
     .catch(function(){
       showErr("We could not confirm that went through. Try again, or send it by email and attach your ID photo yourself.", err);
